@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast by Odinma David</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── BODY STATES ── */
+    body {
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* Homepage body state */
+    body.on-home {
+      font-family: "DM Sans", sans-serif;
+      background: #000;
+      color: #f0f4ff;
+      min-height: 100vh;
+    }
+
+    /* Cloud background — homepage only */
+    body.on-home::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        url("aerial-view-large-cumulus-clouds-air.jpg") center / cover no-repeat,
+        radial-gradient(ellipse 140% 80% at 50% 0%, #0b1e3a 0%, #050d1a 55%, #000 100%);
+      z-index: -2;
+      will-change: opacity;
+    }
+
+    /* Dark scroll overlay — homepage only */
+    body.on-home::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: var(--dark-shift, 0);
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 60ms linear;
+    }
+
+    /* Dashboard body state */
+    body.on-dash {
+      font-family: 'Inter', sans-serif;
+    font-size: 14px;
+      background: radial-gradient(1200px 520px at 50% -120px, #1d1d28 0%, #111113 56%);
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    /* ── PAGE SECTIONS ── */
+    #homepage { display: block; }
+    #dashboard { display: none; }
+
+    /* ── FADE TRANSITION OVERLAY ── */
+    #page-fade {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #page-fade.fading { opacity: 1; pointer-events: all; }
+
+    /* ═══════════════════════════════════════════
+       HOMEPAGE CSS
+    ═══════════════════════════════════════════ */
+    :root {
+      --hp-bg: #000;
+      --hp-bg2: #050505;
+      --hp-dark-shift: 0;
+      --hp-card: rgba(255,255,255,0.04);
+      --hp-card-hover: rgba(255,255,255,0.07);
+      --hp-border: rgba(255,255,255,0.1);
+      --hp-border-bright: rgba(255,255,255,0.18);
+      --hp-text: #f0f4ff;
+      --hp-text-soft: #8a9bbf;
+      --hp-text-muted: #4a5872;
+      --hp-accent: #22c55e;
+      --hp-accent-2: #86efac;
+      --hp-accent-glow: rgba(34,197,94,0.22);
+      --hp-green: #4ade80;
+      --hp-blue: #60a5fa;
+      --hp-amber: #fbbf24;
+    }
+
+    /* NAV — homepage */
+    #homepage .nav {
+      width: fit-content;
+      margin: 20px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 9px 12px 9px 18px;
+      border: 1px solid var(--hp-border-bright);
+      border-radius: 999px;
+      background: rgba(6,13,24,0.88);
+      backdrop-filter: blur(14px);
+      font-size: 12px;
+      animation: hp-slideDown 600ms ease both;
+      position: relative;
+      z-index: 10;
+    }
+    #homepage .brand {
+      font-family: "Sora", sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--hp-text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #homepage .brand-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--hp-accent);
+      box-shadow: 0 0 0 3px var(--hp-accent-glow);
+      animation: hp-pulse 2.5s infinite;
+    }
+    #homepage .nav ul {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    #homepage .nav a {
+      text-decoration: none;
+      color: var(--hp-text-soft);
+      font-weight: 500;
+      font-size: 12.5px;
+      transition: color 160ms;
+    }
+    #homepage .nav a:hover { color: var(--hp-text); }
+    #homepage .nav-cta {
+      background: linear-gradient(90deg, var(--hp-accent), var(--hp-accent-2));
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 9px 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 160ms, transform 160ms;
+    }
+    #homepage .nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* HERO */
+    #homepage .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 20px 60px;
+      position: relative;
+      overflow: hidden;
+      animation: hp-fadeIn 800ms ease both;
+    }
+    #homepage .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 900px 600px at 50% 0%, rgba(4,10,24,0.28) 0%, transparent 72%);
+      z-index: 0;
+    }
+    #homepage .hero-bg::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.48) 66%, #000 100%);
+    }
+    #homepage .hero-orbs { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    #homepage .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); opacity: 0.18;
+    }
+    #homepage .orb-1 { width:500px;height:500px;background:#1a3a7a;top:-100px;left:-100px;animation:hp-drift 18s ease-in-out infinite alternate; }
+    #homepage .orb-2 { width:400px;height:400px;background:#22c55e;top:20%;right:-80px;animation:hp-drift 22s ease-in-out infinite alternate-reverse; }
+    #homepage .orb-3 { width:360px;height:360px;background:#0c2a5e;bottom:-60px;left:20%;animation:hp-drift 15s ease-in-out infinite alternate; }
+    #homepage .hero-content { position:relative;z-index:2;max-width:800px;padding-top:30px; }
+    #homepage .hero-badge {
+      display:inline-flex;align-items:center;gap:7px;
+      border:1px solid var(--hp-border-bright);border-radius:999px;
+      padding:6px 14px;font-size:11.5px;color:var(--hp-text-soft);
+      background:rgba(255,255,255,0.04);margin-bottom:24px;
+      animation:hp-slideDown 700ms ease 150ms both;
+    }
+    #homepage .live-dot {
+      width:6px;height:6px;border-radius:50%;background:var(--hp-green);
+      box-shadow:0 0 0 4px rgba(74,222,128,0.18);animation:hp-pulse 2s infinite;
+    }
+    #homepage .hero h1 {
+      font-family:"Sora",sans-serif;font-size:clamp(2.4rem,5.5vw,4.2rem);
+      font-weight:800;line-height:1.04;letter-spacing:-0.04em;margin-bottom:20px;
+      animation:hp-lift 800ms ease 200ms both;
+    }
+    #homepage .hero h1 span {
+      background:linear-gradient(90deg,var(--hp-accent),var(--hp-accent-2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    #homepage .hero-sub {
+      font-size:clamp(1rem,1.8vw,1.15rem);color:var(--hp-text-soft);line-height:1.65;
+      max-width:580px;margin:0 auto 32px;animation:hp-lift 800ms ease 280ms both;
+    }
+    #homepage .hero-actions {
+      display:flex;align-items:center;justify-content:center;
+      gap:12px;flex-wrap:wrap;animation:hp-lift 800ms ease 360ms both;
+    }
+    #homepage .btn-primary {
+      background:linear-gradient(90deg,var(--hp-accent),var(--hp-accent-2));
+      border:none;border-radius:999px;color:#fff;
+      font-family:"DM Sans",sans-serif;font-weight:700;font-size:0.95rem;
+      padding:14px 28px;cursor:pointer;
+      box-shadow:0 10px 32px rgba(34,197,94,0.38);
+      transition:transform 180ms,box-shadow 180ms;
+    }
+    #homepage .btn-primary:hover { transform:translateY(-2px);box-shadow:0 16px 40px rgba(34,197,94,0.46); }
+    #homepage .btn-ghost {
+      background:rgba(255,255,255,0.06);border:1px solid var(--hp-border-bright);
+      border-radius:999px;color:var(--hp-text);
+      font-family:"DM Sans",sans-serif;font-weight:600;font-size:0.95rem;
+      padding:14px 28px;cursor:pointer;transition:background 180ms;
+    }
+    #homepage .btn-ghost:hover { background:rgba(255,255,255,0.1); }
+    #homepage .trust-strip {
+      position:relative;z-index:2;display:flex;align-items:center;
+      justify-content:center;gap:10px;flex-wrap:wrap;margin-top:56px;
+      font-size:11.5px;color:var(--hp-text-muted);animation:hp-lift 800ms ease 440ms both;
+    }
+    #homepage .trust-tag {
+      border:1px solid rgba(255,255,255,0.12);border-radius:999px;
+      padding:5px 12px;background:rgba(255,255,255,0.03);color:var(--hp-text-soft);
+    }
+
+    /* SECTION WRAPPER */
+    #homepage .section { width:min(1080px,calc(100% - 40px));margin:0 auto;padding:80px 0; }
+    #homepage .section-label { font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--hp-accent);font-weight:700;margin-bottom:10px; }
+    #homepage .section-title { font-family:"Sora",sans-serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-0.035em;line-height:1.1;margin-bottom:14px; }
+    #homepage .section-desc { font-size:clamp(0.95rem,1.5vw,1.05rem);color:var(--hp-text-soft);line-height:1.7;max-width:56ch; }
+
+    /* STATS STRIP */
+    #homepage .stats-strip {
+      display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+      background:var(--hp-border);border:1px solid var(--hp-border);
+      border-radius:20px;overflow:hidden;margin-bottom:80px;
+    }
+    #homepage .stat-item { background:var(--hp-bg2);padding:28px 24px;text-align:center;transition:background 200ms; }
+    #homepage .stat-item:hover { background:rgba(255,255,255,0.05); }
+    #homepage .stat-num {
+      font-family:"Sora",sans-serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:800;letter-spacing:-0.04em;
+      background:linear-gradient(90deg,#fff,rgba(255,255,255,0.7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    #homepage .stat-label { font-size:12px;color:var(--hp-text-muted);margin-top:4px;font-weight:500; }
+
+    /* FEATURES GRID */
+    #homepage .features-intro { display:flex;align-items:flex-start;justify-content:space-between;gap:30px;margin-bottom:48px;flex-wrap:wrap; }
+    #homepage .features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
+    #homepage .feat-card {
+      background:var(--hp-card);border:1px solid var(--hp-border);border-radius:20px;
+      padding:26px;transition:background 220ms,border-color 220ms,transform 220ms;
+      cursor:default;position:relative;overflow:hidden;
+    }
+    #homepage .feat-card::before {
+      content:"";position:absolute;inset:0;
+      background:radial-gradient(ellipse 200px 200px at var(--mx,50%) var(--my,50%),rgba(34,197,94,0.08),transparent 70%);
+      opacity:0;transition:opacity 300ms;
+    }
+    #homepage .feat-card:hover { background:var(--hp-card-hover);border-color:var(--hp-border-bright);transform:translateY(-3px); }
+    #homepage .feat-card:hover::before { opacity:1; }
+    #homepage .feat-card.featured { grid-column:span 2;background:linear-gradient(140deg,rgba(34,197,94,0.08),rgba(134,239,172,0.04));border-color:rgba(34,197,94,0.28); }
+    #homepage .feat-card.featured:hover { background:linear-gradient(140deg,rgba(34,197,94,0.12),rgba(134,239,172,0.07));border-color:rgba(34,197,94,0.45); }
+    #homepage .feat-icon { width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;background:rgba(255,255,255,0.06);border:1px solid var(--hp-border); }
+    #homepage .feat-icon svg { width:20px;height:20px; }
+    #homepage .feat-card.featured .feat-icon { background:rgba(34,197,94,0.14);border-color:rgba(34,197,94,0.3); }
+    #homepage .feat-tag { display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:3px 9px;border-radius:999px;border:1px solid var(--hp-border);color:var(--hp-text-muted);margin-bottom:10px; }
+    #homepage .feat-card.featured .feat-tag { border-color:rgba(34,197,94,0.4);color:var(--hp-accent-2); }
+    #homepage .feat-title { font-family:"Sora",sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:8px;letter-spacing:-0.02em; }
+    #homepage .feat-desc { font-size:0.9rem;color:var(--hp-text-soft);line-height:1.6; }
+    #homepage .feat-bullets { list-style:none;margin-top:14px;display:grid;gap:7px; }
+    #homepage .feat-bullets li { display:flex;align-items:center;gap:8px;font-size:0.87rem;color:var(--hp-text-soft); }
+    #homepage .feat-bullets li::before { content:"";width:5px;height:5px;border-radius:50%;background:var(--hp-accent);flex-shrink:0; }
+
+    /* PREVIEW SECTION */
+    #homepage .preview-section { padding:80px 0 60px; }
+    #homepage .preview-wrap { width:min(1080px,calc(100% - 40px));margin:0 auto; }
+    #homepage .preview-box { border:1px solid var(--hp-border);border-radius:24px;overflow:hidden;background:#080e1a;box-shadow:0 32px 80px rgba(0,0,0,0.6);position:relative; }
+    #homepage .preview-bar { display:flex;align-items:center;gap:7px;padding:14px 18px;border-bottom:1px solid var(--hp-border);background:#0a1220; }
+    #homepage .preview-dot { width:10px;height:10px;border-radius:50%; }
+    #homepage .preview-dot.r { background:#ff5f57; }
+    #homepage .preview-dot.y { background:#febc2e; }
+    #homepage .preview-dot.g { background:#28c840; }
+    #homepage .preview-url { margin-left:12px;flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--hp-border);border-radius:6px;padding:5px 12px;font-size:11px;color:var(--hp-text-muted);max-width:320px; }
+    #homepage .preview-inner { display:grid;grid-template-columns:1.5fr 1fr;gap:0;min-height:380px; }
+    #homepage .preview-left { padding:22px;border-right:1px solid var(--hp-border); }
+    #homepage .preview-right { padding:22px; }
+    #homepage .preview-card-label { font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--hp-text-muted);font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:6px; }
+    #homepage .preview-temp { font-family:"Sora",sans-serif;font-size:68px;font-weight:800;line-height:1;letter-spacing:-4px;color:#fff; }
+    #homepage .preview-temp sup { font-size:24px;font-weight:300;color:var(--hp-text-muted);letter-spacing:0; }
+    #homepage .preview-city { font-size:12px;color:var(--hp-text-soft);margin-top:4px;margin-bottom:18px; }
+    #homepage .preview-pills { display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px; }
+    #homepage .preview-pill { background:rgba(255,255,255,0.04);border:1px solid var(--hp-border);border-radius:10px;padding:10px 8px;text-align:center; }
+    #homepage .preview-pill-label { font-size:8px;color:var(--hp-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px; }
+    #homepage .preview-pill-val { font-size:13px;font-weight:600; }
+    #homepage .preview-forecast { display:flex;gap:6px;margin-top:16px;overflow:hidden; }
+    #homepage .preview-day { flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--hp-border);border-radius:10px;padding:9px 6px;text-align:center; }
+    #homepage .preview-day-name { font-size:9px;color:var(--hp-text-muted);margin-bottom:5px; }
+    #homepage .preview-day-hi { font-size:12px;font-weight:600; }
+    #homepage .preview-day-lo { font-size:10px;color:var(--hp-text-muted);margin-top:2px; }
+    #homepage .preview-map { background:#06080f;border-radius:14px;height:200px;position:relative;overflow:hidden;border:1px solid var(--hp-border);margin-bottom:14px; }
+    #homepage .preview-map-grid { position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:28px 28px; }
+    #homepage .preview-map-dot { position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,0.08); }
+    #homepage .preview-map-dot-city { position:absolute;width:5px;height:5px;border-radius:50%;background:var(--hp-blue);box-shadow:0 0 0 5px rgba(96,165,250,0.14); }
+    #homepage .preview-map-label { position:absolute;font-size:9px;color:rgba(255,255,255,0.6);white-space:nowrap; }
+    #homepage .preview-map-tag { position:absolute;bottom:9px;left:9px;background:rgba(16,18,26,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:4px 9px;font-size:9.5px;color:var(--hp-text-soft); }
+    #homepage .preview-aqi { background:rgba(255,255,255,0.04);border:1px solid var(--hp-border);border-radius:12px;padding:12px 14px; }
+    #homepage .preview-aqi-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:8px; }
+    #homepage .preview-aqi-label { font-size:9px;color:var(--hp-text-muted);text-transform:uppercase;letter-spacing:0.08em; }
+    #homepage .preview-aqi-num { font-size:22px;font-weight:700; }
+    #homepage .preview-aqi-badge { font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;background:rgba(74,222,128,0.15);color:var(--hp-green); }
+    #homepage .preview-aqi-bar { background:rgba(255,255,255,0.06);border-radius:3px;height:4px;overflow:hidden; }
+    #homepage .preview-aqi-fill { height:4px;border-radius:3px;width:28%;background:var(--hp-green); }
+
+    /* HOW IT WORKS */
+    #homepage .how-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px; }
+    #homepage .how-card { background:var(--hp-card);border:1px solid var(--hp-border);border-radius:20px;padding:28px 24px;position:relative;transition:border-color 200ms; }
+    #homepage .how-card:hover { border-color:var(--hp-border-bright); }
+    #homepage .how-num { font-family:"Sora",sans-serif;font-size:3rem;font-weight:800;letter-spacing:-0.06em;color:rgba(255,255,255,0.06);line-height:1;margin-bottom:14px; }
+    #homepage .how-title { font-family:"Sora",sans-serif;font-size:1rem;font-weight:700;margin-bottom:8px; }
+    #homepage .how-desc { font-size:0.88rem;color:var(--hp-text-soft);line-height:1.65; }
+
+    /* CTA SECTION */
+    #homepage .cta-section { padding:80px 20px;text-align:center;position:relative; }
+    #homepage .cta-glow { position:absolute;width:600px;height:300px;background:radial-gradient(ellipse,rgba(34,197,94,0.12),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none; }
+    #homepage .cta-box { position:relative;max-width:680px;margin:0 auto;background:linear-gradient(140deg,rgba(34,197,94,0.07),rgba(6,13,24,0));border:1px solid rgba(34,197,94,0.2);border-radius:28px;padding:clamp(36px,5vw,60px) clamp(24px,5vw,60px); }
+    #homepage .cta-box h2 { font-family:"Sora",sans-serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;letter-spacing:-0.04em;line-height:1.1;margin-bottom:16px; }
+    #homepage .cta-box p { font-size:1rem;color:var(--hp-text-soft);line-height:1.65;margin-bottom:30px; }
+
+    /* FOOTER — homepage */
+    #homepage footer { border-top:1px solid var(--hp-border);padding:24px 20px;text-align:center;font-size:12px;color:var(--hp-text-muted); }
+    #homepage footer strong { color:var(--hp-text-soft); }
+    #homepage footer span { color:var(--hp-accent); }
+
+    /* SCROLL REVEALS */
+    #homepage .reveal { opacity:0;transform:translateY(22px);transition:opacity 600ms ease,transform 600ms ease; }
+    #homepage .reveal.visible { opacity:1;transform:translateY(0); }
+
+    /* HOMEPAGE ANIMATIONS */
+    @keyframes hp-slideDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes hp-lift { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes hp-fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes hp-pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    @keyframes hp-drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,20px) scale(1.08)} }
+
+    /* HOMEPAGE RESPONSIVE */
+    @media(max-width:900px){
+      #homepage .features-grid{grid-template-columns:1fr 1fr}
+      #homepage .feat-card.featured{grid-column:span 2}
+      #homepage .preview-inner{grid-template-columns:1fr}
+      #homepage .preview-right{display:none}
+      #homepage .how-grid{grid-template-columns:1fr 1fr}
+      #homepage .stats-strip{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:600px){
+      #homepage .nav ul{display:none}
+      #homepage .features-grid{grid-template-columns:1fr}
+      #homepage .feat-card.featured{grid-column:span 1}
+      #homepage .how-grid{grid-template-columns:1fr}
+      #homepage .stats-strip{grid-template-columns:1fr 1fr}
+      #homepage .preview-pills{grid-template-columns:repeat(2,1fr)}
+    }
+
+    /* ═══════════════════════════════════════════
+       DASHBOARD CSS
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:#111113;--card:#1c1c1f;--card2:#242428;--card3:#2e2e33;
+      --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+      --t1:#fff;--t2:#8a8a9a;--t3:#4a4a58;
+      --green:#4ade80;--blue:#60a5fa;--red:#f87171;--amber:#fbbf24;
+      --shadow:0 14px 36px rgba(0,0,0,.32);
+    }
+    #dashboard ::-webkit-scrollbar{width:4px;height:4px}
+    #dashboard ::-webkit-scrollbar-thumb{background:var(--card3);border-radius:2px}
+
+    /* NAV — dashboard */
+    #dashboard .db-nav{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    #dashboard .nav-brand{display:flex;align-items:center;gap:9px}
+    #dashboard .nav-logo{width:28px;height:28px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center}
+    #dashboard .nav-logo svg{width:14px;height:14px;fill:#111}
+    #dashboard .nav-title{font-size:14px;font-weight:600}
+    #dashboard .nav-tabs{display:flex;gap:2px;background:var(--card2);border-radius:8px;padding:3px}
+    #dashboard .ntab{padding:5px 13px;border-radius:6px;font-size:11px;font-weight:500;border:none;background:transparent;color:var(--t2);cursor:pointer;font-family:inherit;transition:all .15s}
+    #dashboard .ntab:hover{color:var(--t1)}
+    #dashboard .ntab.on{background:var(--card3);color:var(--t1)}
+    #dashboard .nav-r{display:flex;align-items:center;gap:8px}
+    #dashboard .nav-srch{position:relative}
+    #dashboard .nav-srch svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:12px;height:12px;stroke:var(--t3);fill:none}
+    #dashboard .nav-srch input{background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:6px 10px 6px 27px;color:var(--t1);font-size:11px;outline:none;width:140px;font-family:inherit}
+    #dashboard .nav-srch input::placeholder{color:var(--t3)}
+    #dashboard .nav-srch input:focus{border-color:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+    #dashboard .nav-btn{width:29px;height:29px;background:var(--card2);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    #dashboard .nav-btn svg{width:13px;height:13px;stroke:var(--t2);fill:none;stroke-width:1.7}
+
+    /* LOADING OVERLAY */
+    #dashboard .loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;transition:opacity .5s}
+    #dashboard .loading.hide{opacity:0;pointer-events:none}
+    #dashboard .spin{width:36px;height:36px;border:2px solid var(--card3);border-top-color:#fff;border-radius:50%;animation:db-spin .7s linear infinite}
+    @keyframes db-spin{to{transform:rotate(360deg)}}
+    #dashboard .loading-txt{font-size:12px;color:var(--t2)}
+
+    /* PAGE */
+    #dashboard .page{padding:18px 22px 102px;max-width:1420px;margin:0 auto}
+    #dashboard .sect{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
+    #dashboard .sect-l{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--t3);font-weight:600}
+    #dashboard .sect-r{font-size:10px;color:var(--t2);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:999px;padding:4px 8px}
+    #dashboard .row1{display:grid;grid-template-columns:1.48fr 1fr;gap:16px;margin-bottom:16px}
+    #dashboard .row2{display:grid;grid-template-columns:1fr;gap:13px}
+    #dashboard .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;overflow:hidden;box-shadow:var(--shadow)}
+    #dashboard .card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    #dashboard .card-ttl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--t3)}
+    #dashboard .card-lnk{font-size:10px;color:var(--t2);cursor:pointer;transition:color .15s}
+    #dashboard .card-lnk:hover{color:var(--t1)}
+    #dashboard .card:hover,#dashboard .map-card:hover{border-color:rgba(255,255,255,.12)}
+    #dashboard .hero-loc{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2);margin-bottom:2px}
+    #dashboard .hero-loc svg{width:10px;height:10px;stroke:var(--t2);fill:none;stroke-width:2}
+    #dashboard .hero-date{font-size:10px;color:var(--t3);margin-bottom:8px}
+    #dashboard .hero-main{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+    #dashboard .hero-temp{font-size:76px;font-weight:700;line-height:1;letter-spacing:-3px;color:var(--t1)}
+    #dashboard .hero-temp sup{font-size:26px;font-weight:300;letter-spacing:0;vertical-align:super;color:var(--t2)}
+    #dashboard .wx-art{width:86px;height:86px;flex-shrink:0}
+    #dashboard .hero-feel{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t2);margin-bottom:15px}
+    #dashboard .cond-ico{width:14px;height:14px;flex-shrink:0;opacity:.95}
+    #dashboard .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+    #dashboard .stat-pill{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015)),var(--card2);border-radius:12px;padding:11px 10px;border:1px solid var(--border)}
+    #dashboard .sp-lbl{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+    #dashboard .sp-lbl svg{width:10px;height:10px;stroke:var(--t3);fill:none;stroke-width:1.8;flex-shrink:0}
+    #dashboard .sp-val{font-size:15px;font-weight:600;color:var(--t1)}
+    #dashboard .sp-unit{font-size:9px;color:var(--t3);margin-top:1px}
+    #dashboard .days-scroll{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+    #dashboard .dp{flex-shrink:0;min-width:62px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 8px;text-align:center;cursor:pointer;transition:all .15s}
+    #dashboard .dp:hover{border-color:var(--border2)}
+    #dashboard .dp.on{background:var(--card3);border-color:rgba(255,255,255,0.18)}
+    #dashboard .dp-n{font-size:9px;color:var(--t3);margin-bottom:4px}
+    #dashboard .dp-hi{font-size:13px;font-weight:600;color:var(--t1);margin-top:4px;line-height:1}
+    #dashboard .dp-lo{font-size:10px;color:var(--t3);margin-top:2px}
+    #dashboard .image-stage{position:relative;border-radius:14px;overflow:hidden;background:#0b0b12;border:1px solid var(--border);height:266px;margin-bottom:12px}
+    #dashboard .image-stage::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,12,0) 30%,rgba(8,8,12,.72) 100%);pointer-events:none}
+    #dashboard .image-stage img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:opacity .45s ease,transform .45s ease}
+    #dashboard .image-stage.loaded img{opacity:1;transform:scale(1)}
+    #dashboard .image-badge{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:rgba(16,16,20,.78);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 9px;font-size:10px;color:var(--t1)}
+    #dashboard .image-dot{width:6px;height:6px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 5px rgba(96,165,250,.12)}
+    #dashboard .image-caption{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;align-items:end;justify-content:space-between;gap:10px}
+    #dashboard .image-caption h3{font-size:18px;line-height:1.05;font-weight:700;letter-spacing:-.03em;margin-bottom:3px}
+    #dashboard .image-caption p{font-size:10px;color:rgba(255,255,255,.75);max-width:80%}
+    #dashboard .image-count{font-size:10px;color:rgba(255,255,255,.7);background:rgba(16,16,20,.65);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:4px 8px;flex-shrink:0}
+    #dashboard .thumb-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+    #dashboard .thumb{width:52px;height:36px;border-radius:8px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;cursor:pointer;position:relative;opacity:.75;transition:opacity .15s,transform .15s,border-color .15s}
+    #dashboard .thumb:hover{opacity:1;transform:translateY(-1px)}
+    #dashboard .thumb.on{opacity:1;border-color:rgba(255,255,255,.24)}
+    #dashboard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    #dashboard .thumb span{position:absolute;inset:auto 4px 3px 4px;font-size:7px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #dashboard .map-card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;position:relative;box-shadow:var(--shadow)}
+    #dashboard #mc{position:relative;background:#070710;border-radius:12px;border:1px solid var(--border);overflow:hidden;height:370px}
+    #dashboard #ms{width:100%;height:100%;cursor:grab;display:block}
+    #dashboard #ms:active{cursor:grabbing}
+    #dashboard #mc.zooming #ms{filter:blur(1.2px) saturate(.9);transition:filter .18s ease}
+    #dashboard #mtip{position:absolute;background:rgba(18,18,22,0.95);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 11px;font-size:11px;color:#fff;pointer-events:none;display:none;z-index:30;white-space:nowrap}
+    #dashboard #clickTag{position:absolute;left:10px;bottom:10px;background:rgba(16,16,20,.92);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 10px;font-size:10px;color:var(--t2);z-index:12;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #dashboard #cpop{position:absolute;top:10px;left:10px;background:rgba(16,16,20,0.97);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px 16px;min-width:240px;max-width:300px;display:none;z-index:50;backdrop-filter:blur(10px);max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.12) transparent}
+    #dashboard #cpop::-webkit-scrollbar{width:3px}
+    #dashboard #cpop::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px}
+    #dashboard .pop-x{position:absolute;top:9px;right:11px;font-size:15px;color:var(--t3);cursor:pointer;background:none;border:none;font-family:inherit;transition:color .15s;line-height:1}
+    #dashboard .pop-x:hover{color:var(--t1)}
+    #dashboard .pop-loc{font-size:10px;color:var(--t2);margin-bottom:2px;display:flex;align-items:center;gap:4px}
+    #dashboard .pop-loc svg{width:9px;height:9px;stroke:var(--t2);fill:none}
+    #dashboard .pop-temp{font-size:44px;font-weight:700;line-height:1;letter-spacing:-2px;margin:4px 0 2px}
+    #dashboard .pop-temp sup{font-size:16px;font-weight:300;color:var(--t2);letter-spacing:0}
+    #dashboard .pop-cond{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t2);margin-bottom:10px}
+    #dashboard .pop-cond .cond-ico{width:13px;height:13px}
+    #dashboard .pop-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+    #dashboard .ps{background:rgba(255,255,255,0.05);border-radius:7px;padding:7px 9px}
+    #dashboard .ps-l{font-size:9px;color:var(--t3);margin-bottom:2px}
+    #dashboard .ps-v{font-size:12px;font-weight:600}
+    #dashboard .pop-hourly{border-top:1px solid rgba(255,255,255,0.07);padding-top:9px;margin-bottom:10px}
+    #dashboard .pop-h-scroll{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+    #dashboard .ph{flex-shrink:0;min-width:38px;background:rgba(255,255,255,0.04);border-radius:7px;padding:6px 4px;text-align:center}
+    #dashboard .ph-t{font-size:9px;color:var(--t3);margin-bottom:3px}
+    #dashboard .ph-v{font-size:11px;font-weight:500}
+    #dashboard .pop-trans{border-top:1px solid rgba(255,255,255,0.07);padding-top:9px}
+    #dashboard .pop-sub{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+    #dashboard .ticket{background:rgba(255,255,255,0.04);border-radius:9px;padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s,border-color .15s;border:1px solid transparent}
+    #dashboard .ticket:last-child{margin-bottom:0}
+    #dashboard .ticket:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.09)}
+    #dashboard .tick-l{display:flex;align-items:center;gap:7px}
+    #dashboard .tick-ico{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center}
+    #dashboard .tick-ico svg{width:11px;height:11px;stroke:#fff;fill:none;opacity:.7}
+    #dashboard .tick-nm{font-size:11px;font-weight:500}
+    #dashboard .tick-sb{font-size:9px;color:var(--t3)}
+    #dashboard .tick-pr{font-size:11px;font-weight:600}
+    #dashboard .mbtns{position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column;gap:3px;z-index:10}
+    #dashboard .mbtn{width:24px;height:24px;background:rgba(16,16,20,0.92);border:1px solid rgba(255,255,255,0.1);border-radius:5px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:background .15s;line-height:1}
+    #dashboard .mbtn:hover{background:rgba(36,36,40,0.97)}
+    #dashboard .map-leg{display:flex;gap:11px;margin-top:8px;flex-wrap:wrap}
+    #dashboard .ml{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--t2)}
+    #dashboard .ml-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+    #dashboard .db-footer{position:fixed;left:22px;right:22px;bottom:14px;z-index:40;padding:11px 14px;border:1px solid rgba(255,255,255,.09);border-radius:14px;font-size:11px;line-height:1.55;color:var(--t2);text-align:center;background:rgba(16,16,20,.94);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.34)}
+    #dashboard .db-footer strong{color:var(--t1);font-weight:600}
+    #dashboard .db-footer span{color:var(--amber);font-weight:700}
+    #dashboard .sun-box{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border-radius:10px;padding:10px 13px;margin-bottom:10px}
+    #dashboard .sun-s .sl{font-size:9px;color:var(--t3);margin-bottom:2px}
+    #dashboard .sun-s .sv{font-size:13px;font-weight:600}
+    #dashboard .aqi-box{background:var(--card2);border-radius:10px;padding:10px 13px}
+    #dashboard .aqi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+    #dashboard .aqi-num{font-size:20px;font-weight:700}
+    #dashboard .aqi-badge{font-size:10px;font-weight:500;border-radius:5px;padding:2px 8px}
+    #dashboard .db-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:5px;animation:db-pulse 2s infinite}
+    @keyframes db-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    @keyframes db-popUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    #dashboard .card,#dashboard .map-card{animation:db-popUp .3s ease both}
+
+    @media(max-width:1080px){#dashboard .nav-srch input{width:210px}#dashboard .row1{grid-template-columns:1fr;gap:14px}#dashboard .stat-row{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){#dashboard .page{padding:12px}#dashboard .nav-tabs{display:none}#dashboard .nav-srch input{width:175px}#dashboard .hero-temp{font-size:60px}#dashboard #mc{height:330px}}
+    @media(max-width:580px){#dashboard .page{padding:10px 12px 108px}#dashboard .db-nav{padding:10px 12px}#dashboard .nav-srch input{width:148px}#dashboard .card,#dashboard .map-card{padding:14px}#dashboard .sect{margin:2px 0 8px}#dashboard .db-footer{left:12px;right:12px;bottom:10px;padding:10px 12px;font-size:10px}}
+  </style>
+</head>
+<body class="on-home">
+
+<noscript>
+  <div style="position:fixed;inset:0;background:#000;color:#f0f4ff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:sans-serif;text-align:center;padding:20px;z-index:99999">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.6"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke-linecap="round"/></svg>
+    <strong style="font-size:1.2rem">SkyCast requires JavaScript</strong>
+    <p style="color:#8a9bbf;max-width:360px;font-size:0.9rem">Please enable JavaScript in your browser to use the live weather dashboard.</p>
+  </div>
+</noscript>
+
+<!-- FADE OVERLAY (for transition) -->
+<div id="page-fade"></div>
+
+<!-- ═══════════════════════════════════════════
+     HOMEPAGE SECTION
+═══════════════════════════════════════════ -->
+<div id="homepage">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      SkyCast
+    </div>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#preview">Preview</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="nav-cta" onclick="launchDashboard()">Open Dashboard →</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="live-dot"></span>
+        Live weather · Powered by Open-Meteo
+      </div>
+      <h1>Weather intelligence,<br><span>built beautifully.</span></h1>
+      <p class="hero-sub">SkyCast is a real-time weather dashboard that gives you live conditions, 7-day forecasts, interactive global maps, air quality, and more — all in one focused view.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="launchDashboard()">Launch Dashboard →</button>
+        <button class="btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">See Features</button>
+      </div>
+    </div>
+    <div class="trust-strip">
+      <span>Built with:</span>
+      <span class="trust-tag">Open-Meteo API</span>
+      <span class="trust-tag">D3.js Maps</span>
+      <span class="trust-tag">Unsplash Places</span>
+      <span class="trust-tag">No login required</span>
+      <span class="trust-tag">100% Free</span>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div style="width:min(1080px,calc(100% - 40px));margin:0 auto">
+    <div class="stats-strip reveal">
+      <div class="stat-item"><div class="stat-num">200k+</div><div class="stat-label">Cities worldwide</div></div>
+      <div class="stat-item"><div class="stat-num">7-day</div><div class="stat-label">Forecast horizon</div></div>
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Live data panels</div></div>
+      <div class="stat-item"><div class="stat-num">0ms</div><div class="stat-label">Setup needed</div></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="features-intro reveal">
+      <div>
+        <div class="section-label">What's inside</div>
+        <div class="section-title">Everything weather<br>in one dashboard.</div>
+      </div>
+      <p class="section-desc" style="align-self:flex-end;">No clutter, no noise. SkyCast pulls live data from Open-Meteo and packages it into six intelligent panels — all updating in real time.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card featured reveal" style="transition-delay:0ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--hp-accent-2)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        </div>
+        <div class="feat-tag">Core Feature</div>
+        <div class="feat-title">Interactive Global Map</div>
+        <div class="feat-desc">Click anywhere on the world map to instantly pull up live weather for that location. Pan, zoom, and explore — every click reveals a pop-up with real conditions, hourly forecasts, and transport info.</div>
+        <ul class="feat-bullets">
+          <li>Click-to-explore live weather anywhere on Earth</li>
+          <li>City pop-up: temp, humidity, wind, feels-like, precipitation</li>
+          <li>6-hour hourly scroll inside each city card</li>
+          <li>Transport &amp; ticket info per destination</li>
+        </ul>
+      </div>
+      <div class="feat-card reveal" style="transition-delay:80ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.99" y2="5.99"/><line x1="18.01" y1="18.01" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.99" y2="18.01"/><line x1="18.01" y1="5.99" x2="19.78" y2="4.22"/></svg>
+        </div>
+        <div class="feat-tag">Real-time</div>
+        <div class="feat-title">Live Current Conditions</div>
+        <div class="feat-desc">Your location's weather at a glance — temperature, condition, humidity, wind speed, UV index, and visibility. All refreshing live.</div>
+      </div>
+      <div class="feat-card reveal" style="transition-delay:140ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="feat-tag">Forecast</div>
+        <div class="feat-title">7-Day Forecast</div>
+        <div class="feat-desc">Scroll through the week ahead with daily high/low temperatures. Switch between Today, Tomorrow, and Next 7 Days with a single tab click.</div>
+      </div>
+      <div class="feat-card reveal" style="transition-delay:200ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.7" stroke-linecap="round"><path d="M12 3s5 6 5 10a5 5 0 1 1-10 0c0-4 5-10 5-10z"/><path d="M9 14c0 1.7 1.2 3 3 3" opacity=".75"/></svg>
+        </div>
+        <div class="feat-tag">Health</div>
+        <div class="feat-title">Air Quality Index</div>
+        <div class="feat-desc">Color-coded AQI badge with a live fill bar. Know at a glance whether the air quality is good, moderate, or hazardous.</div>
+      </div>
+      <div class="feat-card reveal" style="transition-delay:260ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><line x1="8" y1="6" x2="10" y2="6"/><line x1="14" y1="6" x2="16" y2="6"/></svg>
+        </div>
+        <div class="feat-tag">Solar</div>
+        <div class="feat-title">Sunrise &amp; Sunset</div>
+        <div class="feat-desc">A beautiful arc diagram shows exact sunrise and sunset times for your current location, updated daily.</div>
+      </div>
+      <div class="feat-card reveal" style="transition-delay:320ms">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="feat-tag">Visual</div>
+        <div class="feat-title">Iconic Places Gallery</div>
+        <div class="feat-desc">An auto-rotating showcase of world landmarks — Eiffel Tower, Big Ben, Burj Khalifa, and more. Tap any thumbnail to jump to it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PREVIEW -->
+  <section class="preview-section" id="preview">
+    <div class="preview-wrap">
+      <div style="text-align:center;margin-bottom:40px" class="reveal">
+        <div class="section-label">Live Preview</div>
+        <div class="section-title">See the dashboard</div>
+        <p class="section-desc" style="margin:12px auto 0">A peek at what you get the moment you open SkyCast — live weather already loaded for your location.</p>
+      </div>
+      <div class="preview-box reveal">
+        <div class="preview-bar">
+          <div class="preview-dot r"></div>
+          <div class="preview-dot y"></div>
+          <div class="preview-dot g"></div>
+          <div class="preview-url">skycast · weather-dashboard.html</div>
+        </div>
+        <div class="preview-inner">
+          <div class="preview-left">
+            <div class="preview-card-label">
+              <span class="live-dot" style="width:5px;height:5px"></span>
+              Current weather
+            </div>
+            <div style="font-size:12px;color:var(--hp-text-soft);margin-bottom:2px;display:flex;align-items:center;gap:4px">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Lagos, Nigeria
+            </div>
+            <div class="preview-temp">27<sup>°C</sup></div>
+            <div class="preview-city">Partly Cloudy · Feels like 30°C</div>
+            <div class="preview-pills">
+              <div class="preview-pill"><div class="preview-pill-label">Humidity</div><div class="preview-pill-val">74%</div></div>
+              <div class="preview-pill"><div class="preview-pill-label">Wind</div><div class="preview-pill-val">18<span style="font-size:9px;color:var(--hp-text-muted)">km/h</span></div></div>
+              <div class="preview-pill"><div class="preview-pill-label">UV Index</div><div class="preview-pill-val">8</div></div>
+              <div class="preview-pill"><div class="preview-pill-label">Visibility</div><div class="preview-pill-val">10<span style="font-size:9px;color:var(--hp-text-muted)">km</span></div></div>
+            </div>
+            <div style="margin-top:18px;font-size:9px;text-transform:uppercase;letter-spacing:0.09em;color:var(--hp-text-muted);margin-bottom:9px">7-Day Forecast</div>
+            <div class="preview-forecast">
+              <div class="preview-day"><div class="preview-day-name">Mon</div><div style="font-size:11px;margin:4px 0">☁️</div><div class="preview-day-hi">30°</div><div class="preview-day-lo">23°</div></div>
+              <div class="preview-day"><div class="preview-day-name">Tue</div><div style="font-size:11px;margin:4px 0">⛈️</div><div class="preview-day-hi">28°</div><div class="preview-day-lo">22°</div></div>
+              <div class="preview-day"><div class="preview-day-name">Wed</div><div style="font-size:11px;margin:4px 0">🌤</div><div class="preview-day-hi">31°</div><div class="preview-day-lo">24°</div></div>
+              <div class="preview-day"><div class="preview-day-name">Thu</div><div style="font-size:11px;margin:4px 0">☀️</div><div class="preview-day-hi">33°</div><div class="preview-day-lo">25°</div></div>
+              <div class="preview-day"><div class="preview-day-name">Fri</div><div style="font-size:11px;margin:4px 0">🌧</div><div class="preview-day-hi">27°</div><div class="preview-day-lo">21°</div></div>
+            </div>
+          </div>
+          <div class="preview-right">
+            <div class="preview-card-label">Global Map</div>
+            <div class="preview-map">
+              <div class="preview-map-grid"></div>
+              <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.18" viewBox="0 0 400 200" fill="rgba(255,255,255,0.6)">
+                <ellipse cx="100" cy="90" rx="40" ry="28"/><ellipse cx="190" cy="80" rx="55" ry="35"/>
+                <ellipse cx="300" cy="75" rx="45" ry="30"/><ellipse cx="320" cy="130" rx="22" ry="18"/>
+                <ellipse cx="80" cy="140" rx="15" ry="10"/>
+              </svg>
+              <div class="preview-map-dot" style="top:56%;left:49%"></div>
+              <div class="preview-map-dot-city" style="top:32%;left:22%"></div>
+              <div class="preview-map-dot-city" style="top:28%;left:46%"></div>
+              <div class="preview-map-dot-city" style="top:30%;left:72%"></div>
+              <div class="preview-map-label" style="top:58%;left:51%">Lagos</div>
+              <div class="preview-map-tag">🌍 Click map to explore</div>
+            </div>
+            <div class="preview-aqi">
+              <div class="preview-aqi-top">
+                <div><div class="preview-aqi-label">Air Quality</div><div class="preview-aqi-num">42</div></div>
+                <div class="preview-aqi-badge">Good</div>
+              </div>
+              <div class="preview-aqi-bar"><div class="preview-aqi-fill"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="about">
+    <div class="reveal" style="text-align:center;margin-bottom:10px">
+      <div class="section-label">How it works</div>
+      <div class="section-title">Open. See. Explore.</div>
+    </div>
+    <div class="how-grid">
+      <div class="how-card reveal" style="transition-delay:0ms">
+        <div class="how-num">01</div>
+        <div class="how-title">Auto-detects your location</div>
+        <div class="how-desc">The moment you open SkyCast, it fetches live weather for your current position — no setup, no account, no API key needed on your end.</div>
+      </div>
+      <div class="how-card reveal" style="transition-delay:100ms">
+        <div class="how-num">02</div>
+        <div class="how-title">Pulls live data instantly</div>
+        <div class="how-desc">Open-Meteo provides the weather feed. D3.js renders the interactive world map. Unsplash powers the iconic places gallery. Everything loads in under 2 seconds.</div>
+      </div>
+      <div class="how-card reveal" style="transition-delay:200ms">
+        <div class="how-num">03</div>
+        <div class="how-title">Explore anywhere</div>
+        <div class="how-desc">Search any city, click the world map, or browse the 7-day forecast. Every interaction updates in real time — the dashboard is always alive.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="cta-box reveal">
+      <h2>Ready to check the sky?</h2>
+      <p>No sign-up. No nonsense. Just open the dashboard and get live weather for wherever you are right now.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-primary" onclick="launchDashboard()">Launch SkyCast →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    Built by Odinma David — Portfolio Project 2025
+  </footer>
+
+</div><!-- /#homepage -->
+
+<!-- ═══════════════════════════════════════════
+     DASHBOARD SECTION
+═══════════════════════════════════════════ -->
+<div id="dashboard">
+
+  <!-- LOADING -->
+  <div class="loading" id="loader">
+    <div class="spin"></div>
+    <div class="loading-txt" id="loader-txt">Fetching live weather data…</div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="db-nav">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="#111" stroke-width="1.6"/><path d="M8 3V1M8 15v-2M3 8H1M15 8h-2M4.22 4.22L2.81 2.81M13.19 13.19l-1.41-1.41M11.78 4.22l1.41-1.41M2.81 13.19l1.41-1.41" stroke="#111" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <span class="nav-title">SkyCast <span style="font-size:10px;color:var(--t3);font-weight:400">· Live Weather</span></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="setTab(this,'today')">Today</button>
+      <button class="ntab" onclick="setTab(this,'tomorrow')">Tomorrow</button>
+      <button class="ntab" onclick="setTab(this,'week')">Next 7 days</button>
+    </div>
+    <div class="nav-r">
+      <div class="nav-srch">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="placeSearch" placeholder="Search any place and press Enter…" onkeydown="handleSearchKey(event)">
+      </div>
+      <div class="nav-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+      <div class="nav-btn" onclick="refreshAll()"><svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="sect"><div class="sect-l">Live Local Briefing</div><div class="sect-r">Realtime weather layers</div></div>
+    <div class="row1">
+      <!-- HERO CARD -->
+      <div class="card" id="heroCard">
+        <div class="card-hd">
+          <div class="card-ttl"><span class="db-live-dot"></span>Current weather</div>
+          <span class="card-lnk" id="liveTime">—</span>
+        </div>
+        <div class="hero-loc">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="heroCity">Lagos, Nigeria</span>
+        </div>
+        <div class="hero-date" id="heroSub">West Africa Time · GMT+1</div>
+        <div class="hero-main">
+          <div class="hero-temp" id="heroTemp">—<sup>°C</sup></div>
+          <svg class="wx-art" id="heroIco" viewBox="0 0 90 90" fill="none">
+            <circle cx="54" cy="32" r="20" fill="#fff" opacity=".88"/>
+            <ellipse cx="30" cy="58" rx="18" ry="12" fill="#2e2e38"/>
+            <ellipse cx="48" cy="54" rx="24" ry="14" fill="#3a3a46"/>
+          </svg>
+        </div>
+        <div class="hero-feel" id="heroCond">Loading…</div>
+        <div class="stat-row">
+          <div class="stat-pill"><div class="sp-lbl"><svg viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 1 1-10 0c0-4 5-10 5-10z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 14c0 1.7 1.2 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>Humidity</div><div class="sp-val" id="hHum">—</div></div>
+          <div class="stat-pill"><div class="sp-lbl"><svg viewBox="0 0 24 24"><path d="M4 8h10a2 2 0 1 0-2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12h14a2 2 0 1 1-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 16h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Wind</div><div class="sp-val" id="hWind">—</div><div class="sp-unit">km/h</div></div>
+          <div class="stat-pill"><div class="sp-lbl"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M3 12h3M18 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>UV Index</div><div class="sp-val" id="hUV">—</div></div>
+          <div class="stat-pill"><div class="sp-lbl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Visibility</div><div class="sp-val" id="hVis">—</div><div class="sp-unit">km</div></div>
+        </div>
+        <div class="card-hd" style="margin-bottom:8px">
+          <div class="card-ttl">7-Day forecast</div>
+          <span class="card-lnk">Powered by Open-Meteo</span>
+        </div>
+        <div class="days-scroll" id="daysRow"></div>
+      </div>
+
+      <!-- IMAGE CARD -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-ttl"><span class="db-live-dot"></span>Iconic places</div>
+          <span class="card-lnk" id="placeUpdated">Auto-rotating every 7s</span>
+        </div>
+        <div class="image-stage" id="placeStage">
+          <div class="image-badge"><span class="image-dot"></span><span id="placeMode">Feature highlight</span></div>
+          <img id="placeImg" alt="Iconic place preview" loading="lazy">
+          <div class="image-caption">
+            <div>
+              <h3 id="placeName">Statue of Liberty</h3>
+              <p id="placeCopy">A rotating landmark spotlight.</p>
+            </div>
+            <div class="image-count" id="placeIndex">1 / 6</div>
+          </div>
+        </div>
+        <div class="thumb-row" id="placeThumbs"></div>
+        <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:13px">
+          <div class="card-ttl" style="margin-bottom:9px">Sunrise &amp; Sunset</div>
+          <div class="sun-box">
+            <div class="sun-s"><div class="sl">Sunrise</div><div class="sv" id="sunrise">—</div></div>
+            <svg width="64" height="28" viewBox="0 0 64 28">
+              <path d="M4 26 Q32 3 60 26" stroke="#2e2e38" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+              <circle cx="32" cy="10" r="4" fill="#fff" opacity=".45"/>
+            </svg>
+            <div class="sun-s" style="text-align:right"><div class="sl">Sunset</div><div class="sv" id="sunset">—</div></div>
+          </div>
+        </div>
+        <div style="margin-top:11px">
+          <div class="card-ttl" style="margin-bottom:8px">Air Comfort Score <span style="font-size:9px;color:var(--t3);text-transform:none;letter-spacing:0;font-weight:400">· estimated, not real AQI</span></div>
+          <div class="aqi-box">
+            <div class="aqi-top">
+              <div><div style="font-size:9px;color:var(--t3)">Comfort Score (est.)</div><div class="aqi-num" id="aqiNum">—</div></div>
+              <div class="aqi-badge" id="aqiBadge">—</div>
+            </div>
+            <div style="background:var(--card3);border-radius:3px;height:4px;overflow:hidden"><div id="aqiFill" style="height:4px;border-radius:3px;width:0%;transition:width .5s"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect"><div class="sect-l">Explore The Map</div><div class="sect-r">Click or search any location</div></div>
+    <div class="row2">
+      <div class="map-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+          <div class="card-ttl">Global map — click anywhere to explore live weather</div>
+          <span class="card-lnk" onclick="mReset()">Reset ↺</span>
+        </div>
+        <div id="mc">
+          <svg id="ms"></svg>
+          <div id="mtip"></div>
+          <div id="clickTag">Selected: Lagos, Nigeria</div>
+          <div id="cpop">
+            <button class="pop-x" onclick="closePopup()" aria-label="Close popup">✕</button>
+            <div class="pop-loc"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span id="popCity">—</span></div>
+            <div id="popLocalTime" style="display:none;align-items:center;gap:5px;font-size:10px;color:var(--t3);margin-bottom:4px">
+              <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <span id="popTimeVal">—</span><span id="popTimezone" style="opacity:.6"></span>
+            </div>
+            <div class="pop-temp" id="popTemp">—<sup>°C</sup></div>
+            <div class="pop-cond" id="popCond">Loading…</div>
+            <div class="pop-stats">
+              <div class="ps"><div class="ps-l">Humidity</div><div class="ps-v" id="ppHum">—</div></div>
+              <div class="ps"><div class="ps-l">Wind</div><div class="ps-v" id="ppWind">—</div></div>
+              <div class="ps"><div class="ps-l">Feels like</div><div class="ps-v" id="ppFeel">—</div></div>
+              <div class="ps"><div class="ps-l">Precip.</div><div class="ps-v" id="ppRain">—</div></div>
+            </div>
+            <div class="pop-hourly">
+              <div style="font-size:9px;color:var(--t3);margin-bottom:6px">Next 6 hours</div>
+              <div class="pop-h-scroll" id="popHourly"></div>
+            </div>
+            <div class="pop-trans">
+              <div class="pop-sub">Transport &amp; Tickets <span style="font-size:8px;color:var(--t3);text-transform:none;letter-spacing:0;font-weight:400">· illustrative only</span></div>
+              <div id="popTickets"></div>
+            </div>
+          </div>
+          <div class="mbtns">
+            <button class="mbtn" onclick="mZoom(1.4)" aria-label="Zoom in">+</button>
+            <button class="mbtn" onclick="mZoom(0.71)" aria-label="Zoom out">−</button>
+            <button class="mbtn" onclick="mReset()" style="font-size:9px" aria-label="Reset map">↺</button>
+          </div>
+        </div>
+        <div class="map-leg">
+          <div class="ml"><div class="ml-dot" style="background:#fff"></div>Selected point</div>
+          <div class="ml"><div class="ml-dot" style="background:#60a5fa"></div>Click map or search location</div>
+          <div class="ml" style="color:var(--t3)">· Live data from Open-Meteo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="db-footer">SkyCast is a portfolio project by <strong>Odinma David</strong> · <strong>BSL License 2.0 · 2026</strong> · Part of a bigger project — <strong>Assist &amp; Wanderlust</strong> · Want in? <span>Get involved →</span></div>
+  </div>
+
+</div><!-- /#dashboard -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+/* ════════════════════════════════════
+   PAGE TRANSITION
+════════════════════════════════════ */
+let dashboardInitialized = false;
+
+function launchDashboard() {
+  const fade = document.getElementById('page-fade');
+  fade.classList.add('fading');
+  setTimeout(() => {
+    // Swap sections
+    document.getElementById('homepage').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    // Swap body class
+    document.body.classList.remove('on-home');
+    document.body.classList.add('on-dash');
+    window.scrollTo(0, 0);
+    // Fade back in
+    setTimeout(() => {
+      fade.classList.remove('fading');
+      // Init dashboard once
+      if (!dashboardInitialized) {
+        dashboardInitialized = true;
+        init();
+      }
+    }, 60);
+  }, 450);
+}
+
+/* ════════════════════════════════════
+   HOMEPAGE JS
+════════════════════════════════════ */
+// Scroll reveals
+const hpEls = document.querySelectorAll('#homepage .reveal');
+const hpObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); hpObs.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+hpEls.forEach(el => hpObs.observe(el));
+
+// Mouse glow on feature cards
+document.querySelectorAll('#homepage .feat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  });
+});
+
+// Scroll: cloud → black transition
+function updateDarkShift() {
+  const hp = document.getElementById('homepage');
+  if (!hp || hp.style.display === 'none') return;
+  const heroH = window.innerHeight;
+  const raw = Math.min(Math.max((window.scrollY - heroH * 0.12) / (heroH * 0.83), 0), 1);
+  document.documentElement.style.setProperty('--dark-shift', Math.pow(raw, 1.15).toFixed(3));
+}
+updateDarkShift();
+window.addEventListener('scroll', updateDarkShift, { passive: true });
+window.addEventListener('resize', updateDarkShift);
+
+/* ════════════════════════════════════
+   DASHBOARD JS
+════════════════════════════════════ */
+const HOME = {name:'Lagos', country:'Nigeria', lat:6.5244, lon:3.3792, tz:'Africa/Lagos'};
+
+const PLACE_GALLERY=[
+  {name:'Statue of Liberty',query:'Statue of Liberty New York',copy:'An unmistakable skyline icon on Liberty Island.'},
+  {name:'Eiffel Tower',query:'Eiffel Tower Paris',copy:'The iron landmark that defines the Paris skyline.'},
+  {name:'Big Ben',query:'Big Ben London',copy:'A classic view from the banks of the Thames.'},
+  {name:'Burj Khalifa',query:'Burj Khalifa Dubai',copy:'A futuristic tower that anchors Downtown Dubai.'},
+  {name:'Sydney Opera House',query:'Sydney Opera House',copy:'Harbor curves that are instantly recognizable.'},
+  {name:'Taj Mahal',query:'Taj Mahal Agra',copy:'A marble landmark with a world-famous silhouette.'},
+];
+
+let placeShowcaseIndex=0;
+let placeOverrideUntil=0;
+let placeCarouselId=null;
+let placePreviewToken=0;
+const placeImageCache={};
+
+const TICK_ICO={
+  flight:`<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff" opacity=".7"/></svg>`,
+  train:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 11h16M8 19l-2 3M16 19l2 3M8 19h8"/><circle cx="8.5" cy="14.5" r="1" fill="#fff"/><circle cx="15.5" cy="14.5" r="1" fill="#fff"/></svg>`,
+  tube:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>`,
+  subway:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 11h16M8 19l-2 3M16 19l2 3M8 19h8"/></svg>`,
+  metro:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><path d="M3 17l3-9 3 6 3-4 3 7 3-9"/></svg>`,
+  bus:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M2 12h20M7 17v2M17 17v2"/><circle cx="7" cy="14" r="1" fill="#fff"/><circle cx="17" cy="14" r="1" fill="#fff"/></svg>`,
+};
+
+function wmoInfo(code){
+  const c=parseInt(code);
+  if(c===0) return {lbl:'Clear sky',ic:'sun'};
+  if(c<=2)  return {lbl:'Partly cloudy',ic:'partly'};
+  if(c===3) return {lbl:'Overcast',ic:'cloud'};
+  if(c<=49) return {lbl:'Foggy',ic:'cloud'};
+  if(c<=59) return {lbl:'Drizzle',ic:'rain'};
+  if(c<=69) return {lbl:'Rain',ic:'rain'};
+  if(c<=79) return {lbl:'Snow',ic:'snow'};
+  if(c<=84) return {lbl:'Rain showers',ic:'shower'};
+  if(c<=99) return {lbl:'Thunderstorm',ic:'storm'};
+  return {lbl:'Mixed',ic:'partly'};
+}
+
+function wxSVG(ic,sz=20){
+  const v='0 0 24 24',w=sz,h=sz;
+  const m={
+    sun:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><circle cx="12" cy="12" r="5" fill="#fff" opacity=".88"/><g stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".38"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></g></svg>`,
+    partly:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><circle cx="14" cy="8" r="5.5" fill="#fff" opacity=".8"/><ellipse cx="9" cy="16" rx="7" ry="5" fill="#333340"/><ellipse cx="15" cy="14" rx="6" ry="4" fill="#4a4a58"/></svg>`,
+    cloud:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><ellipse cx="12" cy="14" rx="9" ry="6" fill="#3a3a48"/><ellipse cx="8" cy="11" rx="5" ry="4" fill="#4a4a58"/></svg>`,
+    rain:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><ellipse cx="12" cy="10" rx="9" ry="6" fill="#3a3a48"/><line x1="8" y1="17" x2="7" y2="21" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="17" x2="11" y2="21" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="17" x2="15" y2="21" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    shower:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><circle cx="15" cy="7" r="4" fill="#fff" opacity=".7"/><ellipse cx="10" cy="13" rx="7" ry="5" fill="#3a3a48"/><line x1="9" y1="18" x2="8" y2="21" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="17" x2="12" y2="21" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    snow:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><ellipse cx="12" cy="10" rx="9" ry="6" fill="#4a4a58"/><circle cx="8" cy="17" r="1.5" fill="#a5f3fc"/><circle cx="12" cy="19" r="1.5" fill="#a5f3fc"/><circle cx="16" cy="17" r="1.5" fill="#a5f3fc"/></svg>`,
+    storm:`<svg width="${w}" height="${h}" viewBox="${v}" fill="none"><ellipse cx="12" cy="9" rx="9" ry="6" fill="#2e2e3e"/><polyline points="13,13 10,18 13,18 10,23" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  };
+  return m[ic]||m.partly;
+}
+
+function uiIcon(type){
+  const icons={
+    humidity:`<svg viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 1 1-10 0c0-4 5-10 5-10z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 14c0 1.7 1.2 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>`,
+    wind:`<svg viewBox="0 0 24 24"><path d="M4 8h10a2 2 0 1 0-2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12h14a2 2 0 1 1-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 16h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    uv:`<svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M3 12h3M18 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`,
+    visibility:`<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`,
+    sun:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  };
+  return icons[type]||icons.sun;
+}
+
+const BASE='https://api.open-meteo.com/v1/forecast';
+const GEOCODE_BASE='https://geocoding-api.open-meteo.com/v1';
+const CACHE_TTL_MS=10*60*1000;
+const AUTO_REFRESH_MS=5*60*1000;
+const FETCH_TIMEOUT_MS=9000;
+
+async function fetchWeather(lat,lon,retries=1){
+  const url=`${BASE}?latitude=${lat}&longitude=${lon}`+
+    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,visibility,uv_index`+
+    `&hourly=temperature_2m,precipitation_probability,weather_code`+
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset`+
+    `&wind_speed_unit=kmh&timezone=auto&forecast_days=7`;
+  try{
+    const controller=new AbortController();
+    const timeoutId=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
+    const res=await fetch(url,{signal:controller.signal});
+    clearTimeout(timeoutId);
+    if(!res.ok) throw new Error('API error');
+    return res.json();
+  }catch(err){
+    if(retries>0) return fetchWeather(lat,lon,retries-1);
+    throw err;
+  }
+}
+
+const weatherCache={};
+const weatherUpdatedAt={};
+let activeTab='today';
+let currentWeatherData=null;
+let currentWeatherPlace='';
+let tickIntervalId=null;
+let autoRefreshId=null;
+let selectedPlace={name:`${HOME.name}, ${HOME.country}`,lat:HOME.lat,lon:HOME.lon};
+let markerData=null;
+
+function markCityUpdated(name){ weatherUpdatedAt[name]=Date.now(); }
+function isCityFresh(name){ const u=weatherUpdatedAt[name]; return !!u&&(Date.now()-u)<CACHE_TTL_MS; }
+function clearWeatherCache(){ Object.keys(weatherCache).forEach(k=>delete weatherCache[k]); Object.keys(weatherUpdatedAt).forEach(k=>delete weatherUpdatedAt[k]); }
+
+async function getCityWeather(cityName,lat,lon,force=false){
+  const cacheKey=`${lat.toFixed(3)},${lon.toFixed(3)}`; // key by coords, not name
+  if(!force&&weatherCache[cacheKey]&&isCityFresh(cacheKey)) return weatherCache[cacheKey];
+  const data=await fetchWeather(lat,lon);
+  weatherCache[cacheKey]=data;
+  markCityUpdated(cacheKey);
+  return data;
+}
+
+async function searchPlace(query){
+  const q=encodeURIComponent(query.trim());
+  if(!q) return null;
+  const res=await fetch(`${GEOCODE_BASE}/search?name=${q}&count=1&language=en&format=json`);
+  if(!res.ok) throw new Error('Could not geocode query');
+  const json=await res.json();
+  if(!json.results||!json.results.length) return null;
+  const hit=json.results[0];
+  return {name:`${hit.name}${hit.country?', '+hit.country:''}`,lat:hit.latitude,lon:hit.longitude};
+}
+
+async function reversePlace(lat,lon){
+  try{
+    const res=await fetch(`${GEOCODE_BASE}/reverse?latitude=${lat}&longitude=${lon}&language=en&format=json`);
+    if(!res.ok) throw new Error();
+    const json=await res.json();
+    if(json.results&&json.results.length){
+      const hit=json.results[0];
+      return {name:`${hit.name}${hit.country?', '+hit.country:''}`,lat:hit.latitude,lon:hit.longitude};
+    }
+  }catch(e){}
+  try{
+    const res=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+    if(!res.ok) throw new Error();
+    const f=await res.json();
+    const city=f.city||f.locality||f.principalSubdivision||f.countryName;
+    if(city) return {name:`${city}${f.countryName&&city!==f.countryName?', '+f.countryName:''}`,lat,lon};
+  }catch(e){}
+  return {name:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,lat,lon};
+}
+
+function moneyByLon(lon){
+  // Europe: roughly +5 to +30; keep west of that as $ too
+  if(lon>=5&&lon<=30) return '€';   // core Europe
+  if(lon>30&&lon<=60) return 'AED'; // Middle East / Gulf
+  if(lon>60&&lon<=155) return '¥';  // Asia-Pacific
+  return '$';                        // Americas, Africa, UK, etc.
+}
+function pseudoPrice(base,symbol){
+  if(symbol==='¥') return `¥${Math.round(base*130)}`;
+  if(symbol==='AED') return `AED ${Math.max(3,Math.round(base*3.5))}`;
+  if(symbol==='€') return `€${Math.max(2,Math.round(base*0.9))}`;
+  return `$${base.toFixed(2)}`;
+}
+function buildTickets(place){
+  const s=moneyByLon(place.lon);
+  return [{t:'flight',nm:`${place.name.split(',')[0]} Flight Offer`,pr:pseudoPrice(129,s),sb:'Best one-way fare · next 7 days'},{t:'train',nm:'Intercity Rail Ticket',pr:pseudoPrice(23,s),sb:'Fast route to nearby major city'},{t:'bus',nm:'Local Transit Pass',pr:pseudoPrice(4,s),sb:'Unlimited day rides'}];
+}
+function stampLastUpdated(){
+  const n=new Date(), t=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const el=document.getElementById('placeUpdated');
+  if(el) el.textContent=`Updated ${t} · landmark feed`;
+}
+function startAutoRefresh(){ if(autoRefreshId) clearInterval(autoRefreshId); autoRefreshId=setInterval(()=>refreshAll(false),AUTO_REFRESH_MS); }
+
+function seedFallbackUrl(query,seed=1,w=1600,h=900){
+  return `https://picsum.photos/seed/${encodeURIComponent(query+'-'+seed)}/${w}/${h}`;
+}
+async function resolvePlaceImage(query,width=1200){
+  const key=`${query}|${width}`;
+  if(placeImageCache[key]) return placeImageCache[key];
+  const clean=String(query||'').split(',')[0].trim();
+
+  // 1. Wikimedia REST summary — best featured city/landmark photos
+  try{
+    const res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`);
+    if(res.ok){
+      const json=await res.json();
+      const img=json.originalimage?.source||json.thumbnail?.source;
+      if(img){placeImageCache[key]=img;return img;}
+    }
+  }catch(e){}
+
+  // 2. Wikipedia search API (fallback for less-known places)
+  try{
+    const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=original|thumbnail'+`&pithumbsize=${width}&generator=search&gsrnamespace=0&gsrlimit=1&gsrsearch=${encodeURIComponent(clean)}`;
+    const res=await fetch(url); if(!res.ok) throw new Error();
+    const json=await res.json();
+    const pages=json?.query?.pages?Object.values(json.query.pages):[];
+    const page=pages.find(p=>!p.missing);
+    const img=page&&(page.original?.source||(page.thumbnail?.source));
+    if(img){placeImageCache[key]=img;return img;}
+  }catch(e){}
+
+  // 3. Unsplash keyword search — city skylines & landmarks
+  const unsplash=`https://source.unsplash.com/featured/${width}x${Math.round(width*0.56)}/?${encodeURIComponent(clean+',city,skyline')}`;
+  placeImageCache[key]=unsplash;
+  return unsplash;
+}
+
+function buildPlaceItem(entry,index){ return {name:entry.name,copy:entry.copy,query:entry.query,seed:index+1}; }
+function currentPlaceTitle(){ const a=PLACE_GALLERY[placeShowcaseIndex]; return a?a.name:'Iconic places'; }
+
+function renderPlaceThumbs(){
+  const row=document.getElementById('placeThumbs'); if(!row) return;
+  row.innerHTML='';
+  PLACE_GALLERY.forEach((entry,index)=>{
+    const item=buildPlaceItem(entry,index);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='thumb'+(index===placeShowcaseIndex?' on':'');
+    btn.innerHTML=`<img src="${seedFallbackUrl(item.query,item.seed,220,160)}" alt="${item.name}" loading="lazy"><span>${item.name}</span>`;
+    btn.onclick=()=>showPlacePreview(item,true);
+    row.appendChild(btn);
+    resolvePlaceImage(item.query,320).then(url=>{const t=btn.querySelector('img');if(t)t.src=url;}).catch(()=>{});
+  });
+}
+
+async function showPlacePreview(item,override=false,label=''){
+  const stage=document.getElementById('placeStage');
+  const img=document.getElementById('placeImg');
+  const title=document.getElementById('placeName');
+  const copy=document.getElementById('placeCopy');
+  const index=document.getElementById('placeIndex');
+  const mode=document.getElementById('placeMode');
+  if(!stage||!img||!title||!copy||!index||!mode) return;
+  const token=++placePreviewToken;
+  stage.classList.remove('loaded');
+  img.onload=()=>stage.classList.add('loaded');
+  img.onerror=()=>{
+    if(img.dataset.fallback!=='1'){img.dataset.fallback='1';img.src=seedFallbackUrl(item.query,item.seed||99,1600,900);return;}
+    mode.textContent='Image unavailable';stage.classList.add('loaded');
+  };
+  img.dataset.fallback='0';
+  const source=await resolvePlaceImage(item.query,1280);
+  if(token!==placePreviewToken) return;
+  img.src=source;
+  title.textContent=item.name;
+  copy.textContent=item.copy;
+  index.textContent=label||(override?'Selected':`${placeShowcaseIndex+1} / ${PLACE_GALLERY.length}`);
+  mode.textContent=override?'Selected location':'Feature highlight';
+  const upd=document.getElementById('placeUpdated');
+  if(upd) upd.textContent=override?`Focused on ${item.name}`:`Auto-rotating every 7s`;
+  if(override) placeOverrideUntil=Date.now()+7000;
+}
+
+function setPlaceFromGallery(){
+  const item=buildPlaceItem(PLACE_GALLERY[placeShowcaseIndex],placeShowcaseIndex);
+  showPlacePreview(item,false,`${placeShowcaseIndex+1} / ${PLACE_GALLERY.length}`);
+  renderPlaceThumbs();
+}
+function startPlaceCarousel(){
+  if(placeCarouselId) clearInterval(placeCarouselId);
+  setPlaceFromGallery();
+  placeCarouselId=setInterval(()=>{
+    if(Date.now()<placeOverrideUntil) return;
+    placeShowcaseIndex=(placeShowcaseIndex+1)%PLACE_GALLERY.length;
+    setPlaceFromGallery();
+  },7000);
+}
+function showSelectedPlacePreview(place){
+  const title=placeNameOf(place);
+  showPlacePreview({name:title,copy:`A live snapshot for ${title}.`,query:title,seed:99},true);
+}
+
+function tick(){
+  const n=new Date();
+  const d=n.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const t=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const el=document.getElementById('liveTime');
+  if(el) el.textContent=`${d} · ${t}`;
+}
+
+function forecastTabIndex(tab){
+  if(tab==='tomorrow') return 1;
+  return 0;
+}
+
+function updateHeroForTab(tab){
+  if(!currentWeatherData||!currentWeatherData.current||!currentWeatherData.daily) return;
+  const cur=currentWeatherData.current;
+  const daily=currentWeatherData.daily;
+  const tabIndex=forecastTabIndex(tab);
+  const safeIndex=Math.min(tabIndex,daily.time.length-1);
+
+  if(tab==='today'){
+    const {lbl,ic}=wmoInfo(cur.weather_code);
+    document.getElementById('heroCity').textContent=currentWeatherPlace;
+    document.getElementById('heroTemp').innerHTML=`${Math.round(cur.temperature_2m)}<sup>°C</sup>`;
+    document.getElementById('heroCond').innerHTML=`<span class="cond-ico">${wxSVG(ic,14)}</span><span>${lbl} · Feels like ${Math.round(cur.apparent_temperature)}°C</span>`;
+    document.getElementById('heroSub').textContent=`Humidity ${cur.relative_humidity_2m}% · Wind ${Math.round(cur.wind_speed_10m)} km/h`;
+    document.getElementById('heroIco').innerHTML=wxSVG(ic,90);
+    return;
+  }
+
+  const dayDate=new Date(daily.time[safeIndex]);
+  const {lbl,ic}=wmoInfo(daily.weather_code[safeIndex]);
+  const hi=Math.round(daily.temperature_2m_max[safeIndex]);
+  const lo=Math.round(daily.temperature_2m_min[safeIndex]);
+  const dateLabel=dayDate.toLocaleDateString('en-GB',{weekday:'long',month:'short',day:'numeric'});
+  const sunrise=daily.sunrise&&daily.sunrise[safeIndex]?new Date(daily.sunrise[safeIndex]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+  const sunset=daily.sunset&&daily.sunset[safeIndex]?new Date(daily.sunset[safeIndex]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+
+  document.getElementById('heroCity').textContent=currentWeatherPlace;
+  document.getElementById('heroTemp').innerHTML=`${hi}<sup>°C</sup>`;
+  document.getElementById('heroCond').innerHTML=`<span class="cond-ico">${wxSVG(ic,14)}</span><span>${lbl} · High ${hi}° / Low ${lo}°</span>`;
+  document.getElementById('heroSub').textContent=tab==='tomorrow'
+    ? `${dateLabel} · Sunrise ${sunrise} · Sunset ${sunset}`
+    : `7-day outlook · Avg high ${Math.round(daily.temperature_2m_max.slice(0,7).reduce((sum,val)=>sum+Number(val),0)/Math.min(7,daily.temperature_2m_max.length))}° · Range ${Math.min(...daily.temperature_2m_min.slice(0,7).map(Number))}° to ${Math.max(...daily.temperature_2m_max.slice(0,7).map(Number))}°`;
+  document.getElementById('heroIco').innerHTML=wxSVG(ic,90);
+}
+
+function setTab(el,tab){
+  document.querySelectorAll('#dashboard .ntab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  activeTab=tab;
+  if(currentWeatherData&&currentWeatherData.daily) buildDays(currentWeatherData.daily);
+  updateHeroForTab(tab);
+}
+
+function renderHome(data,placeName){
+  const cur=data.current, daily=data.daily;
+  currentWeatherData=data;
+  currentWeatherPlace=placeName;
+  const {lbl,ic}=wmoInfo(cur.weather_code);
+  document.getElementById('heroCity').textContent=placeName;
+  document.getElementById('heroTemp').innerHTML=`${Math.round(cur.temperature_2m)}<sup>°C</sup>`;
+  document.getElementById('heroCond').innerHTML=`<span class="cond-ico">${wxSVG(ic,14)}</span><span>${lbl} · Feels like ${Math.round(cur.apparent_temperature)}°C</span>`;
+  document.getElementById('heroSub').textContent=`Humidity ${cur.relative_humidity_2m}% · Wind ${Math.round(cur.wind_speed_10m)} km/h`;
+  document.getElementById('heroIco').innerHTML=wxSVG(ic,90);
+  document.getElementById('hHum').textContent=`${cur.relative_humidity_2m}%`;
+  document.getElementById('hWind').textContent=`${Math.round(cur.wind_speed_10m)}`;
+  document.getElementById('hUV').textContent=cur.uv_index!=null?Math.round(cur.uv_index):'—';
+  document.getElementById('hVis').textContent=cur.visibility!=null?Math.round(cur.visibility/1000):'—';
+  if(daily.sunrise&&daily.sunrise[0]){
+    document.getElementById('sunrise').textContent=new Date(daily.sunrise[0]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sunset').textContent=new Date(daily.sunset[0]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }
+  const uv=cur.uv_index||0;
+  const aqi=Math.min(Math.round(uv*6+cur.relative_humidity_2m*0.2),200);
+  const {lbl:aqiLbl,col:aqiCol}=aqiInfo(aqi);
+  document.getElementById('aqiNum').textContent=aqi;
+  document.getElementById('aqiBadge').textContent=aqiLbl;
+  document.getElementById('aqiBadge').style.cssText=`background:${aqiCol}22;color:${aqiCol};border-radius:5px;padding:2px 8px;font-size:10px;font-weight:500`;
+  document.getElementById('aqiFill').style.cssText=`height:4px;border-radius:3px;width:${Math.min(aqi/2,100)}%;background:${aqiCol};transition:width .5s`;
+  buildDays(daily);
+  stampLastUpdated();
+}
+
+function aqiInfo(v){
+  if(v<50) return {lbl:'Good',col:'#4ade80'};
+  if(v<100) return {lbl:'Moderate',col:'#fbbf24'};
+  if(v<150) return {lbl:'Unhealthy',col:'#f97316'};
+  return {lbl:'Hazardous',col:'#f87171'};
+}
+
+const DAYS_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function buildDays(daily){
+  const c=document.getElementById('daysRow'); c.innerHTML='';
+  const selectedIndex=forecastTabIndex(activeTab);
+  for(let i=0;i<7;i++){
+    const date=new Date(daily.time[i]+'T12:00:00'); // noon anchors prevent UTC-offset day rollback
+    const {ic}=wmoInfo(daily.weather_code[i]);
+    const hi=Math.round(daily.temperature_2m_max[i]);
+    const lo=Math.round(daily.temperature_2m_min[i]);
+    const el=document.createElement('div');
+    el.className='dp'+(i===selectedIndex?' on':'');
+    el.innerHTML=`<div class="dp-n">${i===0?'Today':DAYS_SHORT[date.getDay()]}</div>${wxSVG(ic,20)}<div class="dp-hi">${hi}°</div><div class="dp-lo">${lo}°</div>`;
+    el.onclick=()=>{
+      document.querySelectorAll('#dashboard .dp').forEach(x=>x.classList.remove('on'));
+      el.classList.add('on');
+      activeTab=i===0?'today':'week';
+      document.querySelectorAll('#dashboard .ntab').forEach(t=>t.classList.remove('on'));
+      const tabBtn=document.querySelector(`#dashboard .ntab[onclick="setTab(this,'${i===0?'today':'week'}')"]`);
+      if(tabBtn) tabBtn.classList.add('on');
+      updateHeroForTab(activeTab);
+      document.getElementById('heroTemp').innerHTML=`${hi}<sup>°C</sup>`;
+      const {lbl}=wmoInfo(daily.weather_code[i]);
+      document.getElementById('heroCond').textContent=`${lbl} · High ${hi}° / Low ${lo}°`;
+    };
+    c.appendChild(el);
+  }
+}
+
+function handleSearchKey(ev){
+  if(ev.key!=='Enter') return;
+  const q=ev.target.value.trim();
+  if(!q) return;
+  goToSearch(q);
+}
+
+async function goToSearch(query){
+  try{
+    const place=await searchPlace(query);
+    if(!place){evSearchMessage('No location found. Try a more specific search.');return;}
+    selectedPlace=place;
+    showSelectedPlacePreview(place);
+    flyToLocation(place.lat,place.lon,6,()=>openCityPopup(place));
+  }catch(e){evSearchMessage('Search failed. Check your internet connection.');}
+}
+
+function evSearchMessage(msg){ const c=document.getElementById('heroCond'); if(c) c.textContent=msg; }
+
+function placeNameOf(place){
+  if(place&&place.name&&String(place.name).trim()) return String(place.name).trim();
+  if(place&&Number.isFinite(place.lat)&&Number.isFinite(place.lon)) return `${place.lat.toFixed(3)}, ${place.lon.toFixed(3)}`;
+  return 'Selected location';
+}
+
+function setClickTag(name){ const el=document.getElementById('clickTag'); if(el) el.textContent=`Selected: ${name}`; }
+function mapZoomFx(on){ const w=document.getElementById('mc'); if(!w) return; on?w.classList.add('zooming'):w.classList.remove('zooming'); }
+
+async function openCityPopup(pin){
+  const placeName=placeNameOf(pin);
+  document.getElementById('cpop').style.display='block';
+  document.getElementById('popCity').textContent=placeName;
+  setClickTag(placeName);
+  showSelectedPlacePreview(pin);
+  document.getElementById('popTemp').innerHTML=`<span style="color:var(--t2);font-size:13px">Loading…</span>`;
+  document.getElementById('popCond').innerHTML=`<span class="cond-ico">${uiIcon('sun')}</span><span>Fetching live data…</span>`;
+  document.getElementById('popLocalTime').style.display='none';
+  document.getElementById('popHourly').innerHTML='';
+  document.getElementById('popTickets').innerHTML='';
+  try{
+    const data=await getCityWeather(placeName,pin.lat,pin.lon,false);
+    const cur=data.current;
+    const {lbl}=wmoInfo(cur.weather_code);
+    // Local time at this location
+    if(data.utc_offset_seconds!=null){
+      const localMs=Date.now()+data.utc_offset_seconds*1000;
+      const localD=new Date(localMs);
+      const hh=String(localD.getUTCHours()).padStart(2,'0');
+      const mm=String(localD.getUTCMinutes()).padStart(2,'0');
+      const offsetH=Math.round(data.utc_offset_seconds/3600);
+      const offsetLabel=`UTC${offsetH>=0?'+':''}${offsetH}`;
+      document.getElementById('popTimeVal').textContent=`${hh}:${mm} local time`;
+      document.getElementById('popTimezone').textContent=offsetLabel;
+      document.getElementById('popLocalTime').style.display='flex';
+    }
+    document.getElementById('popTemp').innerHTML=`${Math.round(cur.temperature_2m)}<sup style="font-size:15px;font-weight:300;color:var(--t2)">°C</sup>`;
+    document.getElementById('popCond').innerHTML=`<span class="cond-ico">${wxSVG(wmoInfo(cur.weather_code).ic,13)}</span><span>${lbl}</span>`;
+    document.getElementById('ppHum').textContent=`${cur.relative_humidity_2m}%`;
+    document.getElementById('ppWind').textContent=`${Math.round(cur.wind_speed_10m)} km/h`;
+    document.getElementById('ppFeel').textContent=`${Math.round(cur.apparent_temperature)}°C`;
+    document.getElementById('ppRain').textContent=`${cur.precipitation} mm`;
+    const now=new Date();
+    const ph=document.getElementById('popHourly'); ph.innerHTML='';
+    let count=0;
+    for(let i=0;i<data.hourly.time.length&&count<6;i++){
+      const ht=new Date(data.hourly.time[i]); if(ht<=now) continue; count++;
+      const {ic:hic}=wmoInfo(data.hourly.weather_code[i]);
+      const pill=document.createElement('div'); pill.className='ph';
+      pill.innerHTML=`<div class="ph-t">${ht.getHours()}:00</div>${wxSVG(hic,14)}<div class="ph-v">${Math.round(data.hourly.temperature_2m[i])}°</div>`;
+      ph.appendChild(pill);
+    }
+    const tc=document.getElementById('popTickets'); tc.innerHTML='';
+    buildTickets(pin).forEach(t=>{
+      const ico=TICK_ICO[t.t]||TICK_ICO.bus;
+      const el=document.createElement('div'); el.className='ticket';
+      el.innerHTML=`<div class="tick-l"><div class="tick-ico">${ico}</div><div><div class="tick-nm">${t.nm}</div><div class="tick-sb">${t.sb}</div></div></div><div class="tick-pr">${t.pr}</div>`;
+      tc.appendChild(el);
+    });
+    drawMarker(pin.lat,pin.lon,placeName);
+    renderHome(data,placeName);
+  }catch(e){ document.getElementById('popCond').textContent='Could not load data. Check internet.'; }
+}
+
+function closePopup(){ document.getElementById('cpop').style.display='none'; }
+
+let mapSVG,mapG,mapProj,mapPath,mapZoom;
+
+function drawMarker(lat,lon,label=''){
+  if(!mapG) return;
+  const p=mapProj([lon,lat]); if(!p) return;
+  markerData={lat,lon};
+  mapG.selectAll('.active-marker').remove();
+  const g=mapG.append('g').attr('class','active-marker');
+  g.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',14).attr('fill','#ffffff').attr('opacity',0.1);
+  g.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',6).attr('fill','#ffffff').attr('opacity',0.95);
+  g.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',2).attr('fill','#111113');
+  if(label){
+    g.append('text').attr('x',p[0]).attr('y',p[1]-12).attr('text-anchor','middle').attr('font-size',9).attr('fill','#d6d6e0').attr('font-family','Inter,sans-serif').attr('stroke','rgba(7,7,16,.75)').attr('stroke-width',2).attr('paint-order','stroke').text(label.length>26?label.slice(0,26)+'…':label);
+  }
+}
+
+function initMap(){
+  const wrap=document.getElementById('mc');
+  const W=wrap.clientWidth, H=315;
+  d3.select('#ms').selectAll('*').remove();
+  mapSVG=d3.select('#ms').attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
+  mapProj=d3.geoNaturalEarth1().scale(W/6.3).translate([W/2,H/2]);
+  mapPath=d3.geoPath().projection(mapProj);
+  mapZoom=d3.zoom().scaleExtent([0.7,16]).on('start',()=>mapZoomFx(true)).on('zoom',ev=>{mapG.attr('transform',ev.transform);}).on('end',()=>mapZoomFx(false));
+  mapSVG.call(mapZoom);
+  mapSVG.on('dblclick.zoom',null);
+  mapG=mapSVG.append('g');
+  mapG.append('path').datum({type:'Sphere'}).attr('d',mapPath).attr('fill','#060614').attr('stroke','rgba(255,255,255,0.04)').attr('stroke-width',.7);
+  mapG.append('path').datum(d3.geoGraticule().step([30,30])()).attr('d',mapPath).attr('fill','none').attr('stroke','rgba(255,255,255,0.04)').attr('stroke-width',.4);
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(world=>{
+    const feats=topojson.feature(world,world.objects.countries).features;
+    mapG.append('g').selectAll('path').data(feats).join('path').attr('d',mapPath).attr('fill','#18181e').attr('stroke','rgba(255,255,255,0.07)').attr('stroke-width',.35).on('mouseover',function(){d3.select(this).attr('fill','#20202a')}).on('mouseout',function(){d3.select(this).attr('fill','#18181e')});
+    mapG.append('path').datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr('d',mapPath).attr('fill','none').attr('stroke','rgba(255,255,255,0.05)').attr('stroke-width',.3);
+    if(markerData) drawMarker(markerData.lat,markerData.lon);
+    mapSVG.on('click',async ev=>{
+      closePopup();
+      const tr=d3.zoomTransform(mapSVG.node());
+      const pt=tr.invert(d3.pointer(ev,mapSVG.node()));
+      const coords=mapProj.invert(pt); if(!coords) return;
+      const lon=coords[0],lat=coords[1];
+      const quickName=`${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+      setClickTag(quickName); drawMarker(lat,lon,quickName);
+      try{
+        const place=await reversePlace(lat,lon);
+        place.name=placeNameOf(place); selectedPlace=place; setClickTag(place.name);
+        flyToLocation(place.lat,place.lon,6,()=>{drawMarker(place.lat,place.lon,place.name);openCityPopup(place);});
+      }catch(e){
+        const fallback={name:quickName,lat,lon}; selectedPlace=fallback; setClickTag(fallback.name);
+        flyToLocation(fallback.lat,fallback.lon,6,()=>{drawMarker(fallback.lat,fallback.lon,fallback.name);openCityPopup(fallback);});
+      }
+    });
+  }).catch(()=>{mapG.append('text').attr('x',400).attr('y',160).attr('text-anchor','middle').attr('fill','#333').attr('font-size',13).text('Internet required to load map');});
+}
+
+function flyToLocation(lat,lon,scale=6,onEnd){
+  const wrap=document.getElementById('mc');
+  const W=wrap.clientWidth,H=315;
+  const [cx,cy]=mapProj([lon,lat]);
+  const tx=W/2-scale*cx,ty=H/2-scale*cy;
+  mapZoomFx(true);
+  mapSVG.transition().duration(1100).ease(d3.easeCubicInOut).call(mapZoom.transform,d3.zoomIdentity.translate(tx,ty).scale(scale)).on('end',()=>{mapZoomFx(false);if(onEnd)onEnd();});
+}
+function mZoom(f){ mapZoomFx(true); mapSVG.transition().duration(380).ease(d3.easeQuadOut).call(mapZoom.scaleBy,f).on('end',()=>mapZoomFx(false)); }
+function mReset(){ closePopup(); mapZoomFx(true); mapSVG.transition().duration(750).ease(d3.easeCubicInOut).call(mapZoom.transform,d3.zoomIdentity).on('end',()=>mapZoomFx(false)); }
+
+function refreshAll(showLoader=true){ clearWeatherCache(); init(showLoader); }
+
+async function init(showLoader=true){
+  const loader=document.getElementById('loader');
+  const loaderTxt=document.getElementById('loader-txt');
+  if(showLoader) loader.classList.remove('hide');
+  try{
+    loaderTxt.textContent='Fetching default location weather…';
+    const homeData=await getCityWeather(selectedPlace.name,selectedPlace.lat,selectedPlace.lon,true);
+    renderHome(homeData,selectedPlace.name);
+    tick(); if(!tickIntervalId) tickIntervalId=setInterval(tick,60000);
+    startPlaceCarousel();
+    startAutoRefresh();
+    loader.classList.add('hide');
+    initMap();
+    const selectedName=placeNameOf(selectedPlace);
+    drawMarker(selectedPlace.lat,selectedPlace.lon,selectedName);
+    setClickTag(selectedName);
+  }catch(e){
+    loaderTxt.textContent='Error fetching data. Check your internet connection.';
+    if(showLoader) setTimeout(()=>loader.classList.add('hide'),3000);
+    initMap();
+  }
+}
+
+let _resizeTimer=null;
+window.addEventListener('resize',()=>{
+  if(mapSVG&&document.getElementById('dashboard').style.display!=='none'){
+    clearTimeout(_resizeTimer);
+    _resizeTimer=setTimeout(()=>initMap(),200);
+  }
+});
+</script>
+</body>
+</html>
